@@ -40,6 +40,17 @@ class TestFileToAdvancedSlugs(TestBase):
             if advancedSlug.slug == 'hasii2011/oglio':
                 self.assertEqual(advancedSlug.packageName, 'oglio')
 
+    def testWhitespaceInSlugs(self):
+        path = self._tmpProjectDir / 'Whitespace.slg'
+        path.write_bytes(b'  owner/simple  \r\n  \t \n\towner/project  ,  package-name \t\r\n')
+
+        slugs = FileNameToSlugs(path).getSlugs()
+
+        self.assertEqual(
+            [(item.slug, item.packageName) for item in slugs],
+            [('owner/simple', 'simple'), ('owner/project', 'package-name')]
+        )
+
     def testAdvancedSlugs(self):
         """
         Slug name and package name are not the same

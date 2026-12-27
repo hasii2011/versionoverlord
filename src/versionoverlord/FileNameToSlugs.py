@@ -6,8 +6,6 @@ from logging import getLogger
 
 from pathlib import Path
 
-from os import linesep as osLineSep
-
 from versionoverlord.Common import AdvancedSlug
 from versionoverlord.Common import AdvancedSlugs
 from versionoverlord.Common import extractPackageName
@@ -21,21 +19,18 @@ class FileNameToSlugs:
 
     def getSlugs(self) -> AdvancedSlugs:
 
-        slugString: str        = self._fqFileName.read_text()
-        slugList:   List[str] = slugString.split(sep=osLineSep)
-
-        cleanList: List[str] = list(filter(None, slugList))
-
         advancedSlugs: AdvancedSlugs = AdvancedSlugs([])
-        for slug in cleanList:
-            splitSlug:    List[str]    = slug.split(',')
+        for line in self._fqFileName.read_text().splitlines():
+            if not line.strip():
+                continue
+
+            splitSlug:    List[str]    = [part.strip() for part in line.split(',')]
             advancedSlug: AdvancedSlug = AdvancedSlug()
+            advancedSlug.slug = splitSlug[0]
             if len(splitSlug) > 1:
-                advancedSlug.slug        = splitSlug[0]
                 advancedSlug.packageName = splitSlug[1]
             else:
-                advancedSlug.slug        = slug
-                advancedSlug.packageName = extractPackageName(slug=slug)
+                advancedSlug.packageName = extractPackageName(slug=advancedSlug.slug)
             advancedSlugs.append(advancedSlug)
 
         return advancedSlugs
